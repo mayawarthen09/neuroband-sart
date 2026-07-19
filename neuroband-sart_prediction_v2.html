@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroBand SART — Prediction Study v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#0a0a0f;--sf:#141420;--sf2:#1c1c2e;--bd:#2a2a40;
+  --tx:#e8e8f0;--txm:#8888a0;--ac:#6c63ff;--acg:rgba(108,99,255,.3);
+  --gn:#4ade80;--rd:#f87171;--am:#fbbf24;
+  --fd:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);height:100vh;overflow:hidden}
+.scr{display:none;width:100vw;height:100vh;position:absolute;top:0;left:0;flex-direction:column;align-items:center;justify-content:center}
+.scr.on{display:flex}
+#S_setup{gap:20px;padding:32px;overflow-y:auto}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:28px 36px;max-width:540px;width:100%}
+.logo{font-family:var(--fd);font-size:26px;font-weight:700;letter-spacing:-1px;margin-bottom:2px}
+.logo b{color:var(--ac)}
+.sub{font-size:12px;color:var(--txm);margin-bottom:24px}
+.row{display:flex;gap:12px;margin-bottom:14px}
+.fg{flex:1;display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--txm)}
+.fg input,.fg select{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:9px 12px;color:var(--tx);font-family:var(--fb);font-size:13px;outline:none}
+.fg input:focus,.fg select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+.devbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--sf2);border-radius:7px;margin-bottom:14px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rd);flex-shrink:0}
+.dot.ok{background:var(--gn)}.dot.wait{background:var(--am);animation:pls 1s infinite}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.3}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:9px;border:none;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.bp{background:var(--ac);color:#fff}.bp:hover{filter:brightness(1.15)}.bp:disabled{opacity:.35;cursor:not-allowed}
+.bs{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}.bs:hover{border-color:var(--ac)}.bs:disabled{opacity:.35;cursor:not-allowed}
+.brow{display:flex;gap:10px;margin-top:18px}.brow .btn{flex:1}
+hr.div{border:none;border-top:1px solid var(--bd);margin:16px 0}
+.sm{font-size:11px;color:var(--txm)}
+#S_instr{padding:36px}
+.icard{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:36px 44px;max-width:600px;width:100%}
+.icard h2{font-family:var(--fd);font-size:19px;margin-bottom:18px}
+.icard p{font-size:14px;line-height:1.7;color:var(--txm);margin-bottom:12px}
+.icard .hl{color:var(--tx);font-weight:600}
+.nogoex{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0;padding:18px;background:var(--sf2);border-radius:10px}
+.dcol{text-align:center}
+.dex{font-family:var(--fd);font-size:44px;font-weight:700}
+.dex.go{color:var(--gn)}.dex.ng{color:var(--rd)}
+.dlab{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+#S_task{background:#000;cursor:none;user-select:none}
+#S_baseline{background:#000;cursor:none;user-select:none}
+.btimer{position:fixed;top:12px;left:14px;font-family:var(--fd);font-size:12px;color:#555;letter-spacing:1px}
+.stim{font-family:var(--fd);font-size:180px;font-weight:700;color:#fff;opacity:0;transition:opacity .04s;position:absolute}
+.stim.vis{opacity:1}
+.fix{font-size:56px;color:#333;position:absolute}
+.cdown{font-family:var(--fd);font-size:120px;font-weight:700;color:var(--ac);position:absolute}
+.tinfo{position:fixed;top:12px;left:14px;font-family:var(--fd);font-size:10px;color:#444}
+#S_surv{padding:36px}
+.scard{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:32px 40px;max-width:500px;width:100%}
+.scard h2{font-family:var(--fd);font-size:17px;margin-bottom:6px}
+.scard>p{font-size:12px;color:var(--txm);margin-bottom:22px}
+.sq{margin-bottom:22px}
+.sq>label{display:block;margin-bottom:8px;font-size:13px;font-weight:500;color:var(--tx);text-transform:none;letter-spacing:0}
+.lik{display:flex}
+.lo{flex:1;text-align:center;cursor:pointer}
+.lo input{display:none}
+.lo .lb{display:block;padding:9px 3px;border:1px solid var(--bd);background:var(--sf2);font-family:var(--fd);font-size:15px;font-weight:700;color:var(--txm);transition:all .12s}
+.lo:first-child .lb{border-radius:7px 0 0 7px}.lo:last-child .lb{border-radius:0 7px 7px 0}
+.lo input:checked+.lb{background:var(--ac);border-color:var(--ac);color:#fff}
+.lo:hover .lb{border-color:var(--ac);color:var(--tx)}
+.llab{display:flex;justify-content:space-between;font-size:9px;color:var(--txm);margin-top:3px;padding:0 3px}
+.vibsect{border-top:1px solid var(--bd);margin-top:22px;padding-top:22px}
+.vibsect .vsub{font-size:11px;color:var(--txm);margin-bottom:16px}
+#S_res{padding:36px}
+.rcard{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:32px 40px;max-width:580px;width:100%}
+.rcard h2{font-family:var(--fd);font-size:19px;margin-bottom:18px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.sbox{background:var(--sf2);border-radius:9px;padding:14px}
+.sbox .sl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--txm);margin-bottom:3px}
+.sbox .sv{font-family:var(--fd);font-size:22px;font-weight:700}
+.prac-note{background:var(--sf2);border-radius:9px;padding:16px;margin-bottom:22px;font-size:13px;color:var(--txm);line-height:1.6}
+.prac-note b{color:var(--tx)}
+.pauseov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.pauseov.on{display:flex}
+.pauseov h2{font-family:var(--fd);font-size:24px;color:var(--am)}
+.pauseov p{font-size:14px;color:var(--txm)}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="S_setup" class="scr on">
+<div class="card">
+  <div class="logo">Neuro<b>Band</b> SART</div>
+  <div class="sub">Sustained Attention to Response Task — Prediction Study v2</div>
+  <div class="devbar">
+    <div class="dot" id="dot"></div>
+    <span id="dtxt">NeuroBand not connected</span>
+    <div style="flex:1"></div>
+    <button class="btn bs" style="padding:5px 12px;font-size:11px" onclick="testVib()" id="tvbtn" disabled>Test Vibration</button>
+    <button class="btn bs" style="padding:5px 12px;font-size:11px" onclick="devConnect()" id="cbtn">Connect</button>
+  </div>
+  <div class="row">
+    <div class="fg"><label>Participant ID</label><input id="pid" placeholder="e.g. P001"></div>
+    <div class="fg"><label>Session</label><select id="ses"><option value="1">Session 1</option><option value="2">Session 2</option></select></div>
+  </div>
+  <div class="row">
+    <div class="fg"><label>Condition</label><select id="cond"><option value="control">Control (No Vibration)</option><option value="vibration">Vibration (Experimental)</option></select></div>
+    <div class="fg"><label>Task Duration</label><select id="dur"><option value="1">1 min (test)</option><option value="5">5 min (practice)</option><option value="12">12 min (half)</option><option value="30" selected>30 min (full)</option></select></div>
+  </div>
+  <div class="row">
+    <div class="fg"><label>Sleep Last Night (hrs)</label><input type="number" id="slp" placeholder="e.g. 7" min="0" max="24" step="0.5"></div>
+    <div class="fg"><label>Caffeine Today?</label><select id="caff"><option value="">— select —</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+  </div>
+  <div class="row">
+    <div class="fg"><label>Stimulus Interval (ms)</label><input type="number" id="isi" value="1150" min="800" max="2000" step="50"></div>
+    <div class="fg"><label>No-Go Digit</label><select id="ngd"><option value="3" selected>3</option><option value="0">0</option><option value="7">7</option></select></div>
+  </div>
+  <hr class="div">
+  <p class="sm">Vibration cue settings (experimental condition only)</p>
+  <div class="row" style="margin-top:8px">
+    <div class="fg"><label>Number of Cues</label><input type="number" id="ncue" value="5" min="1" max="20"></div>
+    <div class="fg"><label>Cue Schedule</label><select id="csched"><option value="jittered" selected>Jittered (random intervals)</option><option value="fixed">Fixed intervals</option></select></div>
+  </div>
+  <div id="setupErr" style="display:none;background:var(--rd);color:#fff;padding:10px 14px;border-radius:7px;font-size:12px;font-weight:600;margin-top:12px"></div>
+  <div class="brow">
+    <button class="btn bs" onclick="go(true)">Practice (10 trials)</button>
+    <button class="btn bp" onclick="go(false)">Start Experiment</button>
+  </div>
+</div>
+<p class="sm" style="margin-top:16px">Open in Chrome or Edge · NeuroBand connection optional for control condition</p>
+</div>
+
+<!-- BASELINE -->
+<div id="S_baseline" class="scr">
+  <div class="fix">+</div>
+  <div class="btimer" id="btimer"></div>
+</div>
+
+<!-- INSTRUCTIONS -->
+<div id="S_instr" class="scr">
+<div class="icard">
+  <h2>Instructions</h2>
+  <p>Single digits will appear on screen one at a time. <span class="hl">Press the spacebar</span> as quickly as possible for every digit — <span class="hl">except</span> the digit <span class="hl" id="ngshow">3</span>.</p>
+  <p>When you see <span class="hl" id="ngshow2">3</span>, <span class="hl" style="color:var(--rd)">do NOT press anything</span>. Just wait for the next digit.</p>
+  <div class="nogoex">
+    <div class="dcol"><div class="dex go">7</div><div class="dlab" style="color:var(--gn)">Press</div></div>
+    <div class="dcol"><div class="dex go">1</div><div class="dlab" style="color:var(--gn)">Press</div></div>
+    <div class="dcol"><div class="dex ng" id="ngshow3">3</div><div class="dlab" style="color:var(--rd)">Don't press</div></div>
+    <div class="dcol"><div class="dex go">9</div><div class="dlab" style="color:var(--gn)">Press</div></div>
+  </div>
+  <p>Try to be <span class="hl">fast</span> but <span class="hl">accurate</span>. The task lasts <span class="hl" id="durshow">30 minutes</span>. Stay focused the entire time.</p>
+  <p id="vibmsg" style="display:none">During this session you may feel a gentle <span class="hl">vibration on your wrist</span>. When you feel it, take a brief mental moment to refocus on the task.</p>
+  <div class="brow"><button class="btn bp" onclick="countdown()" style="flex:1">I understand — Begin</button></div>
+</div>
+</div>
+
+<!-- TASK -->
+<div id="S_task" class="scr">
+  <div class="tinfo" id="tinfo"></div>
+  <div class="fix" id="fix">+</div>
+  <div class="stim" id="stim"></div>
+  <div class="cdown" id="cd"></div>
+</div>
+
+<!-- PAUSE -->
+<div class="pauseov" id="pauseov">
+  <h2>PAUSED</h2>
+  <p>Session paused. Press <b>P</b> to resume.</p>
+  <p class="sm">Pause duration will be logged.</p>
+</div>
+
+<!-- SURVEY -->
+<div id="S_surv" class="scr">
+<div class="scard">
+  <h2>Post-Block Survey</h2>
+  <p>Rate your experience during the task you just completed.</p>
+  <div class="sq"><label>1. How mentally demanding was the task?</label><div class="lik" id="lk1"></div><div class="llab"><span>Very low</span><span>Very high</span></div></div>
+  <div class="sq"><label>2. How hard did you try to maintain focus?</label><div class="lik" id="lk2"></div><div class="llab"><span>Very little</span><span>Very hard</span></div></div>
+  <div class="sq"><label>3. How focused did you feel overall?</label><div class="lik" id="lk3"></div><div class="llab"><span>Very unfocused</span><span>Very focused</span></div></div>
+  <div id="vibqs" class="vibsect" style="display:none">
+    <p class="vsub">Vibration experience</p>
+    <div class="sq"><label>4. How noticeable was the vibration?</label><div class="lik" id="lk4"></div><div class="llab"><span>Not at all</span><span>Very noticeable</span></div></div>
+    <div class="sq"><label>5. Did the vibration help you refocus on the task?</label><div class="lik" id="lk5"></div><div class="llab"><span>Not at all</span><span>Very much</span></div></div>
+  </div>
+  <div class="brow"><button class="btn bp" onclick="submitSurvey()" style="flex:1">Submit</button></div>
+</div>
+</div>
+
+<!-- RESULTS -->
+<div id="S_res" class="scr">
+<div class="rcard">
+  <h2 id="resTitle">Session Complete</h2>
+  <div id="pracNote" class="prac-note" style="display:none"></div>
+  <div id="statsGrid" class="sgrid">
+    <div class="sbox"><div class="sl">Total Trials</div><div class="sv" id="rTot">—</div></div>
+    <div class="sbox"><div class="sl">Accuracy (Go)</div><div class="sv" id="rAcc">—</div></div>
+    <div class="sbox"><div class="sl">Commission Errors</div><div class="sv" id="rCom">—</div></div>
+    <div class="sbox"><div class="sl">Omission Errors</div><div class="sv" id="rOm">—</div></div>
+    <div class="sbox"><div class="sl">Mean RT (correct Go)</div><div class="sv" id="rMrt">—</div></div>
+    <div class="sbox"><div class="sl">RT Variability (SD)</div><div class="sv" id="rSd">—</div></div>
+  </div>
+  <div id="exportBtns" class="brow">
+    <button class="btn bs" onclick="dlCSV()">Download CSV</button>
+    <button class="btn bs" onclick="dlJSON()">Download JSON</button>
+    <button class="btn bp" onclick="reset()">New Session</button>
+  </div>
+  <div id="pracBtns" class="brow" style="display:none">
+    <button class="btn bp" onclick="reset()" style="flex:1">Return to Setup</button>
+  </div>
+  <p id="dataNote" class="sm" style="margin-top:14px">Data is in memory only — download before closing this window.</p>
+</div>
+</div>
+
+<script>
+/* ═══ STATE ═══ */
+let port,reader,writer,devOk=false,devStarted=false;
+let cfg={},trials=[],vibLog=[],survey={},running=false,paused=false;
+let tIdx=0,t0=0,tStimOn=0,responded=false,practice=false;
+let stimulusActive=false,spaceReleased=true,sessionAborted=false,abortReason='';
+let digits=[],vibSched=[],stimTO=null,trialTO=null,vibTimer=null;
+let pauseStart=0,totalPauseMs=0,nextVibIdx=0;
+let baselineIv=null;
+let drvHealthy=false;
+
+/* ═══ SERIAL ═══ */
+async function devConnect(){
+  if(!('serial' in navigator)){alert('Use Chrome or Edge for USB serial.');return}
+  try{
+    $('dot').className='dot wait';$('dtxt').textContent='Connecting...';
+    port=await navigator.serial.requestPort();
+    await port.open({baudRate:115200});
+    const td=new TextDecoderStream();port.readable.pipeTo(td.writable);
+    reader=td.readable.getReader();
+    const te=new TextEncoderStream();te.readable.pipeTo(port.writable);
+    writer=te.writable.getWriter();
+    devOk=true;
+    $('dot').className='dot ok';
+    $('dtxt').textContent='NeuroBand connected';
+    $('cbtn').textContent='Connected';
+    $('tvbtn').disabled=false;
+    readLoop();
+    sendCmd('PING');
+  }catch(e){$('dot').className='dot';$('dtxt').textContent='Failed: '+e.message}
+}
+async function readLoop(){try{while(true){const{value,done}=await reader.read();if(done)break;if(value)value.split('\n').forEach(l=>{l=l.trim();if(l)onMsg(l)})}}catch(e){}}
+function setDrvStatus(ok){
+  drvHealthy=ok;
+  if(ok){
+    $('dot').className='dot ok';
+    $('dtxt').textContent='NeuroBand connected (DRV OK)';
+    $('tvbtn').disabled=false;
+  }else{
+    $('dot').className='dot';
+    $('dtxt').textContent='NeuroBand connected — DRV FAIL (check wiring)';
+    $('tvbtn').disabled=true;
+  }
+}
+function onMsg(m){
+  if(m==='READY'){devStarted=true;}
+  else if(m.startsWith('BOOT,')){
+    const parts=m.split(',');
+    const drvPart=parts.find(p=>p.startsWith('DRV='));
+    setDrvStatus(!drvPart||drvPart==='DRV=OK');
+  }
+  else if(m.startsWith('DONE,')){const ms=parseInt(m.split(',')[1]);vibLog.push({pc_ms:Math.round(now()),dev_ms:ms,trial:tIdx+1,type:'confirmed'})}
+  else if(m.startsWith('ERROR,')){
+    console.warn('Device error:',m);
+    vibLog.push({pc_ms:running?Math.round(now()):0,trial:tIdx+1,type:'error',msg:m});
+    if(m==='ERROR,DRV_NOT_FOUND')setDrvStatus(false);
+  }
+  else if(m==='PONG'){console.log('Device OK');}
+}
+async function sendCmd(c){if(writer)try{await writer.write(c+'\n')}catch(e){}}
+function testVib(){if(devOk)sendCmd('VIBRATE')}
+
+/* ═══ HELPERS ═══ */
+const $=id=>document.getElementById(id);
+function now(){return performance.now()-t0-totalPauseMs}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* Build all Likert scales (including vibration-specific) */
+['lk1','lk2','lk3','lk4','lk5'].forEach((id,qi)=>{
+  const nm=['demand','effort','focus','vib_noticeable','vib_helpful'][qi];let h='';
+  for(let v=1;v<=7;v++){
+    h+=`<label class="lo"><input type="radio" name="${nm}" value="${v}"><span class="lb">${v}</span></label>`;
+  }$(id).innerHTML=h;
+});
+
+/* ═══ SEQUENCE ═══ */
+function makeDigits(n){
+  const pool=[1,2,3,4,5,6,7,8,9],seq=[];
+  const blk=Math.floor(n/9),rem=n%9;
+  for(let b=0;b<blk;b++)seq.push(...shuffle([...pool]));
+  if(rem)seq.push(...shuffle([...pool]).slice(0,rem));
+  return seq;
+}
+function makeVibSched(durMs,n,mode){
+  if(!n||durMs<180000)return[];
+  const early=120000,late=durMs-60000,range=late-early;
+  if(range<=0)return[];const t=[];
+  if(mode==='fixed'){const iv=range/(n+1);for(let i=1;i<=n;i++)t.push(early+iv*i)}
+  else{const seg=range/n;for(let i=0;i<n;i++)t.push(early+seg*i+Math.random()*seg)}
+  return t.sort((a,b)=>a-b);
+}
+
+/* ═══ START ═══ */
+function showErr(msg){
+  const el=$('setupErr');
+  el.textContent=msg;el.style.display='block';
+  setTimeout(()=>{el.style.display='none'},5000);
+}
+
+function go(prac){
+  $('setupErr').style.display='none';
+  const pid=$('pid').value.trim();
+  const cond=$('cond').value;
+
+  if(!prac){
+    if(!pid){showErr('Enter a Participant ID.');return}
+    if(cond==='vibration'&&!devOk){showErr('Connect the NeuroBand before starting a vibration session.');return}
+    if(!$('slp').value.trim()){showErr('Enter sleep hours for this participant.');return}
+    if(!$('caff').value){showErr('Select caffeine status for this participant.');return}
+  }
+
+  practice=prac;
+  const durMin=prac?0:+$('dur').value;
+  const isi=+$('isi').value;
+  const nogo=+$('ngd').value;
+  const numCues=(cond==='vibration'&&!prac)?+$('ncue').value:0;
+  const sched=$('csched').value;
+  const totalTrials=prac?10:Math.floor((durMin*60000)/isi);
+
+  cfg={
+    pid:prac?'PRACTICE':pid,
+    session:$('ses').value,
+    condition:prac?'practice':cond,
+    duration_min:durMin,
+    isi,nogo,
+    num_cues:numCues,
+    cue_schedule:sched,
+    total_trials:totalTrials,
+    sleep_hours:prac?null:(+$('slp').value||null),
+    caffeine:prac?null:$('caff').value,
+    start_iso:new Date().toISOString()
+  };
+
+  digits=makeDigits(totalTrials);
+  vibSched=makeVibSched(durMin*60000,numCues,sched);
+  if(!prac&&cond==='vibration'&&vibSched.length===0){
+    if(!confirm('Vibration condition selected but task duration is less than 3 minutes — no vibrations will fire.\n\nUse the Test Vibration button to demo haptics instead.\n\nContinue anyway?'))return;
+  }
+  trials=[];vibLog=[];survey={};tIdx=0;totalPauseMs=0;nextVibIdx=0;
+  stimulusActive=false;spaceReleased=true;sessionAborted=false;abortReason='';
+
+  if(prac){
+    // Practice skips baseline and goes straight to instructions
+    showInstructions();
+  } else {
+    startBaseline();
+  }
+}
+
+/* ═══ BASELINE ═══ */
+function startBaseline(){
+  show('S_baseline');
+  // Full 2-min baseline for experiment (≥12 min); shorter for test modes
+  let remaining=cfg.duration_min>=12?120:10;
+  updateBaselineTimer(remaining);
+  baselineIv=setInterval(()=>{
+    remaining--;
+    updateBaselineTimer(remaining);
+    if(remaining<=0){
+      clearInterval(baselineIv);
+      baselineIv=null;
+      showInstructions();
+    }
+  },1000);
+}
+
+function updateBaselineTimer(s){
+  const m=Math.floor(s/60);
+  const sec=s%60;
+  $('btimer').textContent='Baseline '+m+':'+(sec<10?'0':'')+sec;
+}
+
+/* ═══ INSTRUCTIONS ═══ */
+function showInstructions(){
+  $('ngshow').textContent=$('ngshow2').textContent=$('ngshow3').textContent=cfg.nogo;
+  $('durshow').textContent=practice?'about 15 seconds':cfg.duration_min+' minutes';
+  $('vibmsg').style.display=(cfg.condition==='vibration')?'block':'none';
+  show('S_instr');
+}
+
+/* ═══ COUNTDOWN ═══ */
+function countdown(){
+  show('S_task');$('fix').style.display='none';$('stim').classList.remove('vis');
+  let c=3;$('cd').textContent=c;$('cd').style.display='block';
+  const iv=setInterval(()=>{c--;if(c>0)$('cd').textContent=c;
+    else{clearInterval(iv);$('cd').style.display='none';startTask()}},1000);
+}
+
+/* ═══ TASK ═══ */
+function startTask(){
+  running=true;paused=false;t0=performance.now();totalPauseMs=0;
+  $('tinfo').textContent=cfg.pid+' | '+cfg.condition+' | S'+cfg.session;
+  if(devOk&&cfg.condition==='vibration')sendCmd('START');
+  if(vibSched.length){nextVibIdx=0;vibTimer=setInterval(checkVib,50)}
+  document.addEventListener('keydown',onKey);
+  document.addEventListener('keyup',onKeyUp);
+  nextTrial();
+}
+
+function checkVib(){
+  if(paused||nextVibIdx>=vibSched.length)return;
+  if(now()>=vibSched[nextVibIdx]){
+    if(devOk)sendCmd('VIBRATE');
+    vibLog.push({pc_ms:Math.round(now()),dev_ms:null,trial:tIdx+1,type:'sent'});
+    nextVibIdx++;
+  }
+}
+
+function nextTrial(){
+  if(tIdx>=digits.length||!running){endTask();return}
+  responded=false;stimulusActive=false;
+  $('fix').style.display='block';$('stim').classList.remove('vis');
+
+  stimTO=setTimeout(()=>{
+    if(!running||paused)return;
+    $('fix').style.display='none';
+    $('stim').textContent=digits[tIdx];
+    $('stim').classList.add('vis');
+    tStimOn=now();
+    stimulusActive=true;
+
+    trialTO=setTimeout(()=>{
+      if(!running)return;
+      stimulusActive=false;
+      if(!responded){
+        const d=digits[tIdx],ng=d===cfg.nogo;
+        trials.push({trial:tIdx+1,time_ms:Math.round(tStimOn),digit:d,
+          is_nogo:ng?1:0,pressed:0,correct:ng?1:0,rt_ms:'',error_type:ng?'none':'omission',valid_response:1});
+      }
+      $('stim').classList.remove('vis');tIdx++;nextTrial();
+    },cfg.isi-250);
+  },250);
+}
+
+function onKey(e){
+  if(e.code==='Escape'&&running){
+    if(confirm('Stop this session? The session will be marked as aborted.')){
+      sessionAborted=true;
+      abortReason='participant_or_researcher_stopped';
+      endTask();
+    }
+    return;
+  }
+
+  // Ignore all keys except Space, repeated keydown events, presses while the
+  // fixation cross is shown, and presses made before the prior Space is released.
+  if(e.code!=='Space'||!running||paused||responded||!stimulusActive||e.repeat||!spaceReleased)return;
+
+  e.preventDefault();
+  spaceReleased=false;
+  responded=true;
+
+  const d=digits[tIdx],ng=d===cfg.nogo,rt=now()-tStimOn;
+  trials.push({
+    trial:tIdx+1,
+    time_ms:Math.round(tStimOn),
+    digit:d,
+    is_nogo:ng?1:0,
+    pressed:1,
+    correct:ng?0:1,
+    rt_ms:Math.round(rt),
+    error_type:ng?'commission':'none',
+    valid_response:1
+  });
+}
+
+function onKeyUp(e){
+  if(e.code==='Space')spaceReleased=true;
+}
+
+function togglePause(){
+  paused=!paused;
+  if(paused){pauseStart=performance.now();$('pauseov').classList.add('on')}
+  else{totalPauseMs+=performance.now()-pauseStart;$('pauseov').classList.remove('on')}
+}
+
+function endTask(){
+  running=false;stimulusActive=false;
+  document.removeEventListener('keydown',onKey);
+  document.removeEventListener('keyup',onKeyUp);
+  if(stimTO)clearTimeout(stimTO);if(trialTO)clearTimeout(trialTO);
+  if(vibTimer)clearInterval(vibTimer);
+  $('stim').classList.remove('vis');$('fix').style.display='none';
+  if(practice){showResults();return}
+  // Show vibration survey questions only for vibration condition
+  $('vibqs').style.display=(cfg.condition==='vibration')?'block':'none';
+  // Clear any prior survey answers
+  document.querySelectorAll('#S_surv input[type=radio]').forEach(r=>r.checked=false);
+  show('S_surv');
+}
+
+/* ═══ SURVEY ═══ */
+function submitSurvey(){
+  const d=document.querySelector('input[name=demand]:checked');
+  const e=document.querySelector('input[name=effort]:checked');
+  const f=document.querySelector('input[name=focus]:checked');
+  if(!d||!e||!f){alert('Answer all three questions.');return}
+
+  survey={demand:+d.value,effort:+e.value,focus:+f.value};
+
+  // Collect vibration-specific questions if shown
+  if(cfg.condition==='vibration'){
+    const vn=document.querySelector('input[name=vib_noticeable]:checked');
+    const vh=document.querySelector('input[name=vib_helpful]:checked');
+    if(!vn||!vh){alert('Please answer all vibration questions too.');return}
+    survey.vib_noticeable=+vn.value;
+    survey.vib_helpful=+vh.value;
+  }
+
+  showResults();
+}
+
+/* ═══ RESULTS ═══ */
+function showResults(){
+  const goT=trials.filter(t=>!t.is_nogo),ngT=trials.filter(t=>t.is_nogo);
+  const cGo=goT.filter(t=>t.pressed&&t.correct);
+  const comm=ngT.filter(t=>t.pressed),omit=goT.filter(t=>!t.pressed);
+  const rts=cGo.map(t=>t.rt_ms).filter(r=>r!=='');
+  const mn=rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:0;
+  const sd=rts.length>1?Math.sqrt(rts.reduce((s,r)=>s+(r-mn)**2,0)/(rts.length-1)):0;
+  $('rTot').textContent=trials.length;
+  $('rAcc').textContent=goT.length?(cGo.length/goT.length*100).toFixed(1)+'%':'—';
+  $('rCom').textContent=comm.length;$('rOm').textContent=omit.length;
+  $('rMrt').textContent=rts.length?Math.round(mn)+' ms':'—';
+  $('rSd').textContent=rts.length>1?Math.round(sd)+' ms':'—';
+
+  if(practice){
+    $('resTitle').textContent='Practice Complete';
+    $('pracNote').style.display='block';
+    $('pracNote').innerHTML=`<b>${trials.length} trials</b> completed. The participant is ready for the real experiment.<br>Return to setup, confirm the correct condition, then click <b>Start Experiment</b>.`;
+    $('statsGrid').style.display='grid'; // show stats for researcher reference
+    $('exportBtns').style.display='none';
+    $('pracBtns').style.display='flex';
+    $('dataNote').style.display='none';
+  } else {
+    $('resTitle').textContent='Session Complete';
+    $('pracNote').style.display='none';
+    $('statsGrid').style.display='grid';
+    $('exportBtns').style.display='flex';
+    $('pracBtns').style.display='none';
+    $('dataNote').style.display='block';
+  }
+
+  show('S_res');
+}
+
+/* ═══ EXPORT ═══ */
+function dlCSV(){
+  const h='participant_id,session,condition,trial,time_ms,digit,is_nogo,pressed,correct,rt_ms,error_type,valid_response,session_aborted';
+  const r=trials.map(t=>[cfg.pid,cfg.session,cfg.condition,t.trial,t.time_ms,t.digit,t.is_nogo,t.pressed,t.correct,t.rt_ms,t.error_type,t.valid_response??1,sessionAborted?1:0].join(','));
+  dl(h+'\n'+r.join('\n'),`SART_${cfg.pid}_S${cfg.session}_${cfg.condition}_${ts()}.csv`,'text/csv');
+}
+function dlJSON(){
+  dl(JSON.stringify({config:cfg,trials,vibration_log:vibLog,vibration_schedule_ms:vibSched.map(t=>Math.round(t)),survey,session_aborted:sessionAborted,abort_reason:abortReason,exported:new Date().toISOString()},null,2),
+    `SART_${cfg.pid}_S${cfg.session}_${cfg.condition}_${ts()}.json`,'application/json');
+}
+function ts(){return new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')}
+function dl(c,n,t){const b=new Blob([c],{type:t}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();URL.revokeObjectURL(a.href)}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running){
+    sessionAborted=true;
+    abortReason='browser_tab_hidden';
+    endTask();
+    alert('The session was stopped because the task window was hidden. Please mark this run as incomplete.');
+  }
+});
+
+function reset(){
+  // Clear survey radio buttons
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  // Clear covariate fields so researcher re-enters for next participant
+  $('slp').value='';
+  $('caff').value='';
+  $('pid').value='';
+  show('S_setup');
+}
+</script>
+</body>
+</html>
